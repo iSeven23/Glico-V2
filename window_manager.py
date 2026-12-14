@@ -41,5 +41,16 @@ class App(ctk.CTk):
         center_y = max(0, (screen_height - height) // 2)
         self.geometry(f"{width}x{height}+{center_x}+{center_y}")
 
+    def spawn_btn(self, master, count: int = 0, btn_name:list = []) -> None:
+        btn_frame = ctk.CTkFrame(bg_color="green", master=master)
+        if len(btn_name) < count:
+            for i in range(count-len(btn_name)):
+                btn_name.append(f"Button {i+1}")
+        for i in range(count):
+            ctk.CTkButton(master=btn_frame,
+                          text=btn_name[i]
+                          ).grid(column=i, row=0, padx=5)
+        btn_frame.pack()
+
     def run_app(self, app) -> None:
         app.mainloop()
