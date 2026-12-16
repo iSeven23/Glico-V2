@@ -22,7 +22,7 @@ page_manager.show_page("home")
 
 app.spawn_btn(count=2, 
               master=controls, 
-              btn_name=["home", "settings"], 
+              btn_name=["home", "settings"],
               actions=[
         lambda: page_manager.show_page("home"),
         lambda: page_manager.show_page("settings"),

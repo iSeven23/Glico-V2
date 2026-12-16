@@ -1,5 +1,4 @@
 from typing import Tuple
-
 import customtkinter as ctk
 
 class App(ctk.CTk):
@@ -8,6 +7,7 @@ class App(ctk.CTk):
         self.app_size_fallback = "800x600"
     
     def setup(self, app, app_title: str = "Glico V2", app_theme: str = "system", app_size="800x600"):
+        
         ctk.set_appearance_mode(app_theme)
         app.title(app_title)
 

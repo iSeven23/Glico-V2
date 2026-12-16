@@ -1,18 +1,16 @@
 import customtkinter as ctk
+import logging
 
 class PageManager(ctk.CTkFrame):
     def __init__(self, master):
         super().__init__(master)
-        self.master = master
         self.pages = {}
         self._current_page = None
-        self._current_page_name = None
         self._page_change_callbacks = []
 
-        # Permette alle pagine di espandersi
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
-    
+
     def on_page_change(self, callback):
         if callback not in self._page_change_callbacks:
             self._page_change_callbacks.append(callback)
@@ -20,35 +18,35 @@ class PageManager(ctk.CTkFrame):
     def add_page(self, name, page_class):
         if name in self.pages:
             return
+        if not issubclass(page_class, ctk.CTkFrame):
+            raise TypeError(f"{page_class} is not a CTkFrame subclass")
         page = page_class(self)
         page.grid(row=0, column=0, sticky="nsew")
         self.pages[name] = page
-        
+
     def remove_page(self, name):
-        """Rimuove una pagina dal manager."""
-        if name in self.pages:
-            self.pages[name].destroy()
-            del self.pages[name]
+        page = self.pages.pop(name, None)
+        if page:
+            page.destroy()
+            if self._current_page == page:
+                self._current_page = None
+                self._notify_page_change(None)
 
     def show_page(self, name):
-        """Mostra solo la pagina selezionata."""
         if name not in self.pages:
             return
-
-        # Se la pagina è già visibile, non fare nulla
-        if self._current_page == self.pages[name]:
+        if self._current_page is self.pages[name]:
             return
+        for p in self.pages.values():
+            p.grid_remove()
+        page = self.pages[name]
+        page.grid(row=0, column=0, sticky="nsew")
+        self._current_page = page
+        self._notify_page_change(name)
 
-        # Nasconde tutte le altre pagine
-        for page in self.pages.values():
-            page.grid_remove()
-
-        # Mostra solo quella selezionata
-        self.pages[name].grid()
-        self._current_page = self.pages[name]
-        self._current_page_name = name
-        for callback in self._page_change_callbacks:
+    def _notify_page_change(self, name):
+        for cb in self._page_change_callbacks:
             try:
-                callback(name)
+                cb(name)
             except Exception as e:
-                print(f"Error in page change callback {callback}: {e}")
+                logging.exception("page change callback failed", exc_info=e)
