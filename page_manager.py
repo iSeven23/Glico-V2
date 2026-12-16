@@ -1,9 +1,9 @@
 import customtkinter as ctk
 
 class PageManager(ctk.CTkFrame):
-    def __init__(self, parent):
-        super().__init__(parent)
-        self.parent = parent
+    def __init__(self, master):
+        super().__init__(master)
+        self.master = master
         self.pages = {}
         self._current_page = None
         self._current_page_name = None
@@ -21,9 +21,8 @@ class PageManager(ctk.CTkFrame):
         if name in self.pages:
             return
         page = page_class(self)
-        page.grid(  row=0, column=0, sticky="nsew")
+        page.grid(row=0, column=0, sticky="nsew")
         self.pages[name] = page
-        page.grid_remove()
         
     def remove_page(self, name):
         """Rimuove una pagina dal manager."""
@@ -48,6 +47,8 @@ class PageManager(ctk.CTkFrame):
         self.pages[name].grid()
         self._current_page = self.pages[name]
         self._current_page_name = name
-
         for callback in self._page_change_callbacks:
-            callback(name)
+            try:
+                callback(name)
+            except Exception as e:
+                print(f"Error in page change callback {callback}: {e}")
