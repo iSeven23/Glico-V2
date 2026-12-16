@@ -26,6 +26,6 @@ app.spawn_btn(count=2,
               actions=[
         lambda: page_manager.show_page("home"),
         lambda: page_manager.show_page("settings"),
-    ],)
+    ])
 
 app.mainloop()
